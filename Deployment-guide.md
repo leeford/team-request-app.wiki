@@ -1,0 +1,143 @@
+# Prerequisites
+
+Before you proceed, please ensure you have read the Solution overview to understand the app.
+
+Once you are happy, you will need to have the following to proceed _before_ deployment:
+
+* An Azure **Resource group** created within an Azure **Subscription** in the tenant you wish to deploy the app in to
+* An Azure AD **User account** in the tenant the app will be deployed in to, with the following:
+  * `Global administrator` Azure AD role
+  * `Contributor` or `Owner` Azure role of the **Resource group** (mentioned above)
+* An Azure AD **App registration** with some delegated permissions granted
+* The latest release of the app found [here](https://github.com/leeford/team-request-app/releases)
+
+> All the above needs to be in the *same* Azure tenant and *same* Azure AD User account, you cannot deploy across tenants or with a mix of users
+
+## Azure Resource Group
+To deploy this app in to Azure, you will need to have a (preferably empty) **Resource group** to contain it.
+
+1. Login in to the [Azure Portal](https://portal.azure.com)
+2. Go to **Resource groups** and click **Create**. Choose the **Subscription** the app should be billed against, a **Name** of the **Resource group** and **Region**
+    ![image](https://user-images.githubusercontent.com/472320/127925004-31b915b6-14d4-46d7-8e5d-9e399d55ed5e.png)
+3. **Review** then **Create** the **Resource group**
+4. View the **Resource group** you created and note down the **Subscription ID** and **Name**
+
+    ![image](https://user-images.githubusercontent.com/472320/127925376-abf2c249-9232-4971-b44e-35a3a6e33fc1.png)
+5. All done
+
+
+## Azure AD App Registration
+This grants users access to the app via their existing Teams sign-on. A full explanation of the concept can be found [here](https://docs.microsoft.com/en-us/microsoftteams/platform/tabs/how-to/authentication/auth-aad-sso).
+
+> Whilst this process could be automated, I have left this manual for a few reasons. 1. The user deploying the app may have permission to do that, but not create the App registration. 2. The app is granted permission to organisational resources (user profile) - I feel a user should be creating the apps and consenting to this rather than part of an automated process
+
+1. Login in to the [Azure Portal](https://portal.azure.com) of the tenant where your users will reside
+2. Under **Azure Active Directory > App registrations**, select **New registration**
+3. Give the application a name e.g. `request-team-app-client` and set **Who can use this application or access this API?** to `Single tenant` and click **Register**
+
+    ![image](https://user-images.githubusercontent.com/472320/127920849-b58b9f70-33bd-4603-9545-e90612d7bf68.png)
+4. Take a note of the **Application (client) ID** and **Directory (tenant) ID** once created
+
+   ![image](https://user-images.githubusercontent.com/472320/127916691-db3af745-1a44-4d3e-a842-7431365e5b6d.png)
+5. Under **API permissions** add the following Microsoft Graph permissions
+
+	| Permission     | Type      |
+	| -------------- | --------- |
+	| email          | Delegated |
+	| offline_access | Delegated |
+	| openid         | Delegated |
+	| profile        | Delegated |
+	| User.Read      | Delegated |
+
+    ![image](https://user-images.githubusercontent.com/472320/127917244-8fe2b19f-7f89-4471-a21b-1fc2c761af94.png)
+
+6. Once added, click **Grant admin consent for...**. You should have green ticks against all permissions
+    ![image](https://user-images.githubusercontent.com/472320/127917538-4ce4bc03-b24d-42f5-8d32-72a7f82421da.png)
+
+7. Head to **Expose an API** and **Add a scope** as follows
+
+    ![image](https://user-images.githubusercontent.com/472320/127919804-8a8f9d15-6087-4d9f-9411-1832d951c39e.png)
+
+    > Once the app is deployed in Azure, you will need to come back here to re-configure the **Application URI**
+8. Finally, click **Add a client application** add the two Teams client app IDs
+	* 5e3ce6c0-2b1f-4285-8d4b-75ee78787346
+	* 1fec8e78-bce4-4aaf-ab1b-5451cc387264
+
+    ![image](https://user-images.githubusercontent.com/472320/127920291-fd365b32-b934-424b-80af-5083f87660ef.png)
+
+9. That's it for now
+
+# Deployment
+
+Deployment is done by using a PowerShell script to deploy and configure the app in Azure. After completing the prerequisites, you should have the following:
+
+* **Name** of the **Resource group**
+* **Subscription ID** that the **Resource group** is part of
+* **Application (client) ID** and **Directory (tenant) ID** of the **Azure AD App registration**
+
+1. Ensure you have downloaded the latest release of `team-request-app-v*.zip` from [here](https://github.com/leeford/team-request-app/releases)
+2. Extract the `team-request-app-v*.zip` to a folder
+3. Under the `deployment` folder, edit `deploymentTemplate.parameters.json` with the following
+
+    | Parameter Name        | Value                                                                                                                                                                                                                                                   |
+    | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | `appClientId`         | **Application (client) ID** of the **Azure AD App registration**                                                                                                                                                                                |                                                                                                                                                                                        |
+    | `appTenantId`         | **Directory (tenant) ID** of the **Azure AD App registration**                                                                                                                                                                            |
+    | `azureResourcePrefix` | Naming prefix for each component in Azure. E.g. If configured as `team-request-app`, Cosmos DB would be called `team-request-app-cosmos`. It is important to use something unique to your environment as some components require a globally unique name |
+
+   ![image](https://user-images.githubusercontent.com/472320/129019526-62e9fa2c-fcbf-4ab8-bc65-3c447d99f6e1.png)
+
+4. Open up a PowerShell prompt and navigate to the `deployment` directory in the extracted directory. Run the following command replacing the `SubscriptionId` and `ResourceGroup` values with your own. This script can take 15-20 minutes to run as the Cosmos parts take time to complete (be patient)
+
+    ```pwsh
+    ./deploy.ps1 -SubscriptionId <Subscription ID> -ResourceGroup <Resource Group Name>
+    ```
+
+    ![image](https://user-images.githubusercontent.com/472320/129019657-1aaf47b2-e298-4476-9373-dd82cc66c937.png)
+
+   > This requires the latest version of [Az PowerShell module](https://www.powershellgallery.com/packages/Az) to be installed first. I have only tested this in PowerShell 7 (Core). It may or may not work in Windows PowerShell
+
+   If the deployment has succeeded, you should see a `DEPLOYMENT SUCCESSFUL` message. Once complete, either delete or keep the parameter file safe as it contains your IDs and client secret.
+
+   ![image](https://user-images.githubusercontent.com/472320/129019766-991bf181-29db-48f2-b948-98733230adcc.png)
+
+# Post Deployment Script
+There are a few more steps to complete after running the deployment script.
+
+## Update Client AD App
+Whilst creating the client Azure AD App registration, there was something we could not do until we had finished deployment, which was to add the **Application ID URI**.
+
+1. Login in to the [Azure Portal](https://portal.azure.com) again
+2. Go to the **Resource group** when the app was deployed to
+3. Find the **App service** and copy the **URL** without the `https://`. It should be something like `*-webapp.azurewebsites.net`
+
+   ![image](https://user-images.githubusercontent.com/472320/128570049-4739b3a6-caae-4808-ad23-7e513d3b2e51.png)
+
+4. Now, find the "client" Azure AD App registration you created earlier under **Azure Active Directory > App registrations**
+5. Under **Expose an API** modify the **Application ID URI** to include the **URL** you just copied. The format needs to be `api://*-webapp.azurewebsites.net/<Existing App ID>`
+
+   ![image](https://user-images.githubusercontent.com/472320/128568373-0dd29847-3de4-4bc5-a4d9-d83d16d070f2.png)
+
+## Install Teams App
+The deployment script should have generated a `teamsApp.zip` file under the `deployment` folder. This needs to be uploaded in to Teams. This can be done multiple ways:
+
+* [Upload the app in the Teams Admin Centre](https://docs.microsoft.com/en-us/MicrosoftTeams/upload-custom-apps)
+  
+   ![image](https://user-images.githubusercontent.com/472320/128570249-43e84ba4-0877-40fc-b796-9fa250854e8e.png)
+   
+   It should then appear under apps
+
+   ![image](https://user-images.githubusercontent.com/472320/128570538-01fce32e-dea8-42b3-a2aa-7b0974fea83e.png)
+
+* [Sideload the app from within Teams](https://docs.microsoft.com/en-us/microsoftteams/platform/concepts/deploy-and-publish/apps-upload#upload-your-package-into-a-team-using-the-apps-tab)
+
+   ![image](https://user-images.githubusercontent.com/472320/128570823-20fad0ac-74f0-4376-962b-cd44f6a500d8.png)
+
+   ![image](https://user-images.githubusercontent.com/472320/128570871-47551214-1ef2-45b7-8e7c-270b882ab761.png)
+   
+# Wrap Up
+You should now have completed the full deployment. If you have installed the Teams app, when choosing the app, it should sign you in and you should have a request form
+
+![image](https://user-images.githubusercontent.com/472320/129020140-51905c1f-185c-4c47-a7b0-2412c55a1c9d.png)
+
+(You may need to reload the app a couple of times on first run for it to appear correctly)
