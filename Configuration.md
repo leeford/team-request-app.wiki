@@ -1,0 +1,1 @@
+Some configuration can be made to the app. This is achieved through modifying the `appConfig` container in Cosmos DB. A full breakdown of the schema can be found under 
