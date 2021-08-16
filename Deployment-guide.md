@@ -14,7 +14,16 @@ Once you are happy, you will need to have the following to proceed _before_ depl
 > All the above needs to be in the *same* Azure tenant and *same* Azure AD User account, you cannot deploy across tenants or with a mix of users
 
 ## Azure Resource Group
-To deploy this app in to Azure, you will need to have a (preferably empty) **Resource group** to contain it.
+To deploy this app in to Azure, you will need to have a (preferably empty) **Resource group** to contain it. This can be done via Azure CLI or the Azure Portal.
+
+### Azure CLI
+1. Login to Azure CLI on your machine or at https://shell.azure.com
+2. Run the following to create the resource group. Specify the **Name** and **Location** (region) you wish to use
+    ```azurecli
+    az group create --name "<Name>" --location "<Location>"
+    ```
+    ![image](https://user-images.githubusercontent.com/472320/129585728-1d511747-f276-472c-ac29-550ee1d74bde.png)
+### Azure Portal
 
 1. Login in to the [Azure Portal](https://portal.azure.com)
 2. Go to **Resource groups** and select **Create**. Choose the **Subscription** the app should be billed against, a **Name** of the **Resource group** and **Region**
@@ -27,9 +36,81 @@ To deploy this app in to Azure, you will need to have a (preferably empty) **Res
 
 
 ## Azure AD App Registration
-This grants users access to the app via their existing Teams sign-on. A full explanation of the concept can be found [here](https://docs.microsoft.com/en-us/microsoftteams/platform/tabs/how-to/authentication/auth-aad-sso).
+This grants users access to the app via their existing Teams sign-on. A full explanation of the concept can be found [here](https://docs.microsoft.com/en-us/microsoftteams/platform/tabs/how-to/authentication/auth-aad-sso). This can be done via Azure CLI or the Azure Portal.
 
 > Whilst this process could be automated, I have left this manual for a few reasons. 1. The user deploying the app may have permission to do that, but not create the App registration. 2. The app is granted permission to organisational resources (user profile) - I feel a user should be creating the apps and consenting to this rather than part of an automated process
+
+### Azure CLI
+1. Login to Azure CLI on your machine or at https://shell.azure.com
+2. Ensure the shell you are using is set to `PowerShell` and not `Bash`
+3. Run the following script:
+   
+    ```azurecli
+    # Create resource access manifest
+    '[
+        {
+            "resourceAppId": "00000003-0000-0000-c000-000000000000",
+            "resourceAccess": [
+                {
+                    "id": "7427e0e9-2fba-42fe-b0c0-848c9e6a8182",
+                    "type": "Scope"
+                },
+                {
+                    "id": "e1fe6dd8-ba31-4d61-89e7-88639da4683d",
+                    "type": "Scope"
+                },
+                {
+                    "id": "37f7f235-527c-4136-accd-4a02d197296e",
+                    "type": "Scope"
+                },
+                {
+                    "id": "64a6cdd6-aab1-4aaf-94b8-3cc8405e90d0",
+                    "type": "Scope"
+                },
+                {
+                    "id": "14dad69e-099b-42c9-810b-d002981feec1",
+                    "type": "Scope"
+                }
+            ]
+        }
+    ]' | Out-File -Path resourceAccessManifest.json
+    # Create app
+    $app = (az ad app create --display-name testing --required-resource-accesses resourceAccessManifest.json) | ConvertFrom-Json
+    # Create OAuth2 manifest
+    '[
+        {
+            "adminConsentDescription": "Teams can call the apps web APIs as the current user",
+            "adminConsentDisplayName": "Teams can access the users profile",
+            "id": "4724bead-613f-4457-a8c7-dcf29daa6e9c",
+            "isEnabled": true,
+            "lang": null,
+            "origin": "Application",
+            "type": "Admin",
+            "userConsentDescription": "Teams can call this apps APIs with the same rights as you have",
+            "userConsentDisplayName": "Teams can access your profile and make requests on your behalf",
+            "value": "access_as_user"
+        }
+    ]' | Out-File -Path oauth2PermissionsManifest.json
+    # Disable existing OAuth 2 permissions
+    $disabledOAuth = $app.oauth2Permissions
+    $disabledOAuth[0].isEnabled = 'False'
+    ConvertTo-Json -InputObject @($disabledOAuth) | Out-File -Path oauth2PermissionsDisabledManifest.json
+    az ad app update --id $app.objectId --set oauth2Permissions=@oauth2PermissionsDisabledManifest.json
+    # Update app with new OAuth 2 permissions and 
+    az ad app update --id $app.objectId --set oauth2Permissions=@oauth2PermissionsManifest.json
+    # Create pre authorised applications (Teams)
+    az rest --method PATCH --uri "https://graph.microsoft.com/v1.0/applications/$($app.objectId)" --headers "Content-Type=application/json" --body "{api:{preAuthorizedApplications:[{appId:'1fec8e78-bce4-4aaf-ab1b-5451cc387264',delegatedPermissionIds:['4724bead-613f-4457-a8c7-dcf29daa6e9c']},{appId:'5e3ce6c0-2b1f-4285-8d4b-75ee78787346',delegatedPermissionIds:['4724bead-613f-4457-a8c7-dcf29daa6e9c']}]}}"
+
+    # Return required details
+    $account = (az account show) | ConvertFrom-Json
+
+    "Appplication (cient) ID: $($app.objectId), Directory (tenant) ID: $($account.tenantId)"
+
+    ```
+4. At the end of the output there should be a an application and directory ID, copy these
+   ![image](https://user-images.githubusercontent.com/472320/129629017-992cfd13-d016-485f-82c0-a5cc9c8fdba6.png)
+
+### Azure Portal
 
 1. Login in to the [Azure Portal](https://portal.azure.com) of the tenant where your users will reside
 2. Under **Azure Active Directory > App registrations**, select **New registration**
@@ -41,13 +122,13 @@ This grants users access to the app via their existing Teams sign-on. A full exp
    ![image](https://user-images.githubusercontent.com/472320/127916691-db3af745-1a44-4d3e-a842-7431365e5b6d.png)
 5. Under **API permissions** add the following Microsoft Graph permissions
 
-	| Permission     | Type      |
-	| -------------- | --------- |
-	| email          | Delegated |
-	| offline_access | Delegated |
-	| openid         | Delegated |
-	| profile        | Delegated |
-	| User.Read      | Delegated |
+ | Permission     | Type      |
+ | -------------- | --------- |
+ | email          | Delegated |
+ | offline_access | Delegated |
+ | openid         | Delegated |
+ | profile        | Delegated |
+ | User.Read      | Delegated |
 
     ![image](https://user-images.githubusercontent.com/472320/127917244-8fe2b19f-7f89-4471-a21b-1fc2c761af94.png)
 
@@ -92,8 +173,8 @@ Deployment is done by using a PowerShell script to deploy and configure the app 
 
     | Parameter Name        | Value                                                                                                                                                                                                                                                   |
     | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | `appClientId`         | **Application (client) ID** of the **Azure AD App registration**                                                                                                                                                                                |                                                                                                                                                                                        |
-    | `appTenantId`         | **Directory (tenant) ID** of the **Azure AD App registration**                                                                                                                                                                            |
+    | `appClientId`         | **Application (client) ID** of the **Azure AD App registration**                                                                                                                                                                                        |  |
+    | `appTenantId`         | **Directory (tenant) ID** of the **Azure AD App registration**                                                                                                                                                                                          |
     | `azureResourcePrefix` | Naming prefix for each component in Azure. E.g. If configured as `team-request-app`, Cosmos DB would be called `team-request-app-cosmos`. It is important to use something unique to your environment as some components require a globally unique name |
 
    ![image](https://user-images.githubusercontent.com/472320/129019526-62e9fa2c-fcbf-4ab8-bc65-3c447d99f6e1.png)
