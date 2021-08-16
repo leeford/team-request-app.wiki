@@ -69,11 +69,12 @@ This grants users access to the app via their existing Teams sign-on. A full exp
     ![image](https://user-images.githubusercontent.com/472320/127919804-8a8f9d15-6087-4d9f-9411-1832d951c39e.png)
 
     > Once the app is deployed in Azure, you will need to come back here to re-configure the **Application URI**
-8. Finally, click **Add a client application** add the two Teams client app IDs
+8. Finally, click **Add a client application**. Add both of the following **Client IDs** and check the authorised scope `access_as_user` you created in the previous step:
 	* 5e3ce6c0-2b1f-4285-8d4b-75ee78787346
 	* 1fec8e78-bce4-4aaf-ab1b-5451cc387264
 
-    ![image](https://user-images.githubusercontent.com/472320/127920291-fd365b32-b934-424b-80af-5083f87660ef.png)
+    ![image](https://user-images.githubusercontent.com/472320/129581185-a7b2de9a-f94a-4da1-a320-57d7184d7adc.png)
+    ![image](https://user-images.githubusercontent.com/472320/129581063-5a28a372-accb-4f43-8436-06021e44be30.png)
 
 9. That's it for now
 
