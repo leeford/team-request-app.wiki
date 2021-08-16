@@ -54,7 +54,15 @@ This grants users access to the app via their existing Teams sign-on. A full exp
 6. Once added, click **Grant admin consent for...**. You should have green ticks against all permissions
     ![image](https://user-images.githubusercontent.com/472320/127917538-4ce4bc03-b24d-42f5-8d32-72a7f82421da.png)
 
-7. Head to **Expose an API** and **Add a scope** as follows
+7. Next, head to **Expose an API** and click **Add a scope**. Accept the pre-defined **Application ID URI** and then complete scope as:
+   * **Scope name**: `access_as_user`
+   * **Who can consent?**:
+   * **Who can consent?**:
+   * **Who can consent?**:
+   * **Who can consent?**:
+   * **Who can consent?**:
+
+    ![image](https://user-images.githubusercontent.com/472320/129577670-3583239b-973c-441c-8921-8912d86f20d3.png)
 
     ![image](https://user-images.githubusercontent.com/472320/127919804-8a8f9d15-6087-4d9f-9411-1832d951c39e.png)
 
