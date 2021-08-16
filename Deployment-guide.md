@@ -98,6 +98,8 @@ Deployment is done by using a PowerShell script to deploy and configure the app 
 
    ![image](https://user-images.githubusercontent.com/472320/129019526-62e9fa2c-fcbf-4ab8-bc65-3c447d99f6e1.png)
 
+   Once updated, save the file.
+
 4. Open up a PowerShell prompt and navigate to the `deployment` directory in the extracted directory. Run the following command replacing the `SubscriptionId` and `ResourceGroup` values with your own. This script can take 15-20 minutes to run as the Cosmos parts take time to complete (be patient)
 
     ```pwsh
