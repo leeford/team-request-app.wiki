@@ -73,7 +73,7 @@ This grants users access to the app via their existing Teams sign-on. A full exp
 	* 5e3ce6c0-2b1f-4285-8d4b-75ee78787346
 	* 1fec8e78-bce4-4aaf-ab1b-5451cc387264
 
-    ![image](https://user-images.githubusercontent.com/472320/129581185-a7b2de9a-f94a-4da1-a320-57d7184d7adc.png)
+    ![image](https://user-images.githubusercontent.com/472320/129581311-63174530-e185-4be3-bb3d-b68f8a565908.png)
     ![image](https://user-images.githubusercontent.com/472320/129581063-5a28a372-accb-4f43-8436-06021e44be30.png)
 
 9. That's it for now
