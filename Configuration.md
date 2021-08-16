@@ -1,6 +1,6 @@
 Some configuration can be made to the app. This is achieved through modifying the `appConfig` container in Cosmos DB. A full breakdown of the schema can be found under [Database schema](https://github.com/leeford/team-request-app/wiki/Database-schema).
 
-> This involves editing a JSON document, please ensure you are familiar with this before proceeding.
+> This involves editing a JSON document, please ensure you are familiar with this before proceeding
 
 # Obtain Access
 During deployment access to Cosmos DB is locked down to only the Web App's IP addresses. This can be extended to include your own IP address temporarily
