@@ -104,7 +104,7 @@ This grants users access to the app via their existing Teams sign-on. A full exp
     # Return required details
     $account = (az account show) | ConvertFrom-Json
 
-    "Appplication (cient) ID: $($app.objectId), Directory (tenant) ID: $($account.tenantId)"
+    "Appplication (cient) ID: $($app.appId), Directory (tenant) ID: $($account.tenantId)"
 
     ```
 4. At the end of the output there should be a an application and directory ID, copy these
@@ -191,26 +191,12 @@ Deployment is done by using a PowerShell script to deploy and configure the app 
 
    > This requires the latest version of [Az PowerShell module](https://www.powershellgallery.com/packages/Az) to be installed first. I have only tested this in PowerShell 7 (Core). It may or may not work in Windows PowerShell
 
-   If the deployment has succeeded, you should see a `DEPLOYMENT SUCCESSFUL` message. Once complete, either delete or keep the parameter file safe as it contains your IDs and client secret.
+   If the deployment has succeeded, you should see a `DEPLOYMENT SUCCESSFUL` message.
 
    ![image](https://user-images.githubusercontent.com/472320/129019766-991bf181-29db-48f2-b948-98733230adcc.png)
 
 # Post Deployment Script
-There are a few more steps to complete after running the deployment script.
-
-## Update Client AD App
-Whilst creating the client Azure AD App registration, there was something we could not do until we had finished deployment, which was to add the **Application ID URI**.
-
-1. Login in to the [Azure Portal](https://portal.azure.com) again
-2. Go to the **Resource group** when the app was deployed to
-3. Find the **App service** and copy the **URL** without the `https://`. It should be something like `*-webapp.azurewebsites.net`
-
-   ![image](https://user-images.githubusercontent.com/472320/128570049-4739b3a6-caae-4808-ad23-7e513d3b2e51.png)
-
-4. Now, find the "client" Azure AD App registration you created earlier under **Azure Active Directory > App registrations**
-5. Under **Expose an API** modify the **Application ID URI** to include the **URL** you just copied. The format needs to be `api://*-webapp.azurewebsites.net/<Existing App ID>`
-
-   ![image](https://user-images.githubusercontent.com/472320/128568373-0dd29847-3de4-4bc5-a4d9-d83d16d070f2.png)
+This is to be done after the script has completed successfully.
 
 ## Install Teams App
 The deployment script should have generated a `teamsApp.zip` file under the `deployment` folder. This needs to be uploaded in to Teams. This can be done multiple ways:
