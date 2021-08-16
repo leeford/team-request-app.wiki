@@ -122,13 +122,13 @@ This grants users access to the app via their existing Teams sign-on. A full exp
    ![image](https://user-images.githubusercontent.com/472320/127916691-db3af745-1a44-4d3e-a842-7431365e5b6d.png)
 5. Under **API permissions** add the following Microsoft Graph permissions
 
- | Permission     | Type      |
- | -------------- | --------- |
- | email          | Delegated |
- | offline_access | Delegated |
- | openid         | Delegated |
- | profile        | Delegated |
- | User.Read      | Delegated |
+    | Permission     | Type      |
+    | -------------- | --------- |
+    | email          | Delegated |
+    | offline_access | Delegated |
+    | openid         | Delegated |
+    | profile        | Delegated |
+    | User.Read      | Delegated |
 
     ![image](https://user-images.githubusercontent.com/472320/127917244-8fe2b19f-7f89-4471-a21b-1fc2c761af94.png)
 
