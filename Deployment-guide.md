@@ -17,7 +17,7 @@ Once you are happy, you will need to have the following to proceed _before_ depl
 To deploy this app in to Azure, you will need to have a (preferably empty) **Resource group** to contain it.
 
 1. Login in to the [Azure Portal](https://portal.azure.com)
-2. Go to **Resource groups** and click **Create**. Choose the **Subscription** the app should be billed against, a **Name** of the **Resource group** and **Region**
+2. Go to **Resource groups** and select **Create**. Choose the **Subscription** the app should be billed against, a **Name** of the **Resource group** and **Region**
     ![image](https://user-images.githubusercontent.com/472320/127925004-31b915b6-14d4-46d7-8e5d-9e399d55ed5e.png)
 3. **Review** then **Create** the **Resource group**
 4. View the **Resource group** you created and note down the **Subscription ID** and **Name**
@@ -33,7 +33,7 @@ This grants users access to the app via their existing Teams sign-on. A full exp
 
 1. Login in to the [Azure Portal](https://portal.azure.com) of the tenant where your users will reside
 2. Under **Azure Active Directory > App registrations**, select **New registration**
-3. Give the application a name e.g. `request-team-app-client` and set **Who can use this application or access this API?** to `Single tenant` and click **Register**
+3. Give the application a name e.g. `request-team-app-client` and set **Who can use this application or access this API?** to `Single tenant` and select **Register**
 
     ![image](https://user-images.githubusercontent.com/472320/127920849-b58b9f70-33bd-4603-9545-e90612d7bf68.png)
 4. Take a note of the **Application (client) ID** and **Directory (tenant) ID** once created
@@ -51,10 +51,10 @@ This grants users access to the app via their existing Teams sign-on. A full exp
 
     ![image](https://user-images.githubusercontent.com/472320/127917244-8fe2b19f-7f89-4471-a21b-1fc2c761af94.png)
 
-6. Once added, click **Grant admin consent for...**. You should have green ticks against all permissions
+6. Once added, select **Grant admin consent for...**. You should have green ticks against all permissions
     ![image](https://user-images.githubusercontent.com/472320/127917538-4ce4bc03-b24d-42f5-8d32-72a7f82421da.png)
 
-7. Next, head to **Expose an API** and click **Add a scope**. Accept the pre-defined **Application ID URI** and then complete scope as:
+7. Next, head to **Expose an API** and select **Add a scope**. Accept the pre-defined **Application ID URI** and then complete scope as:
    * **Scope name**: `access_as_user`
    * **Who can consent?**: `Teams can access the user’s profile.`
    * **Admin consent display name**: `Admins`
@@ -62,14 +62,14 @@ This grants users access to the app via their existing Teams sign-on. A full exp
    * **User consent display name**: `Teams can access your profile and make requests on your behalf.`
    * **User consent description**: `Teams can call this app’s APIs with the same rights as you have.`
 
-    Click **Add scope** once completed
+    Select **Add scope** once completed
 
     ![image](https://user-images.githubusercontent.com/472320/129577670-3583239b-973c-441c-8921-8912d86f20d3.png)
 
     ![image](https://user-images.githubusercontent.com/472320/127919804-8a8f9d15-6087-4d9f-9411-1832d951c39e.png)
 
     > Once the app is deployed in Azure, you will need to come back here to re-configure the **Application URI**
-8. Finally, click **Add a client application**. Add both of the following **Client IDs** and check the authorised scope `access_as_user` you created in the previous step:
+8. Finally, select **Add a client application**. Add both of the following **Client IDs** and check the authorised scope `access_as_user` you created in the previous step:
 	* 5e3ce6c0-2b1f-4285-8d4b-75ee78787346
 	* 1fec8e78-bce4-4aaf-ab1b-5451cc387264
 
