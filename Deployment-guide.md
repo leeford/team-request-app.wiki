@@ -104,7 +104,7 @@ This grants users access to the app via their existing Teams sign-on. A full exp
     # Return required details
     $account = (az account show) | ConvertFrom-Json
 
-    "Appplication (cient) ID: $($app.appId), Directory (tenant) ID: $($account.tenantId)"
+    "Appplication (client) ID: $($app.appId), Directory (tenant) ID: $($account.tenantId)"
 
     ```
 4. At the end of the output there should be a an application and directory ID, copy these
