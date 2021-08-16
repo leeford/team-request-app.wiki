@@ -75,7 +75,7 @@ This grants users access to the app via their existing Teams sign-on. A full exp
         }
     ]' | Out-File -Path resourceAccessManifest.json
     # Create app
-    $app = (az ad app create --display-name testing --required-resource-accesses resourceAccessManifest.json) | ConvertFrom-Json
+    $app = (az ad app create --display-name team-request-app-client --required-resource-accesses resourceAccessManifest.json) | ConvertFrom-Json
     # Create OAuth2 manifest
     '[
         {
