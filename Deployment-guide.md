@@ -62,6 +62,8 @@ This grants users access to the app via their existing Teams sign-on. A full exp
    * **User consent display name**: `Teams can access your profile and make requests on your behalf.`
    * **User consent description**: `Teams can call this app’s APIs with the same rights as you have.`
 
+    Click **Add scope** once completed
+
     ![image](https://user-images.githubusercontent.com/472320/129577670-3583239b-973c-441c-8921-8912d86f20d3.png)
 
     ![image](https://user-images.githubusercontent.com/472320/127919804-8a8f9d15-6087-4d9f-9411-1832d951c39e.png)
