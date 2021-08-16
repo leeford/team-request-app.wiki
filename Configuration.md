@@ -7,10 +7,10 @@ During deployment access to Cosmos DB is locked down to only the Web App's IP ad
 
 1. Login in to the [Azure Portal](https://portal.azure.com)
 2. Go to **Resource groups** and find the Resource group the app was created under
-3. Within the Resource group, look for the **Cosmos DB** resource (it should end in `-cosmos`) and click in to it
+3. Within the Resource group, look for the **Cosmos DB** resource (it should end in `-cosmos`) and navigate in to it
    ![image](https://user-images.githubusercontent.com/472320/129543688-3295c9b6-3ee8-408d-85e2-689dc8b4c5ae.png)
 
-4. Under **Firewall and virtual networks**, add your **current IP address** to the list of populated IP addresses and click **Save**
+4. Under **Firewall and virtual networks**, add your **current IP address** to the list of populated IP addresses and select **Save**
    ![image](https://user-images.githubusercontent.com/472320/129544102-d6d5e109-4dec-4a8e-9a26-947a75d525d4.png)
 
    > It may take 10-15 minutes for the changes to take effect
