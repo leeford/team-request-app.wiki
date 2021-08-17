@@ -156,7 +156,7 @@ This grants users access to the app via their existing Teams sign-on. A full exp
 
 9. That's it for now
 
-# Deployment
+# Deployment Script
 
 Deployment is done by using a PowerShell script to deploy and configure the app in Azure. After completing the prerequisites, you should have the following:
 
@@ -192,7 +192,7 @@ Deployment is done by using a PowerShell script to deploy and configure the app 
 
    ![image](https://user-images.githubusercontent.com/472320/129019766-991bf181-29db-48f2-b948-98733230adcc.png)
 
-# Post Deployment Script
+# After Deployment Script
 This is to be done after the script has completed successfully.
 
 ## Install Teams App
